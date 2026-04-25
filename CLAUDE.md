@@ -113,3 +113,18 @@ Loaded via Google Fonts in `index.html`.
   chunk is considered complete.
 - Do not implement ahead of the chunk's scope.
 - Log chunk completion in `PROJECT_LOG.md`.
+
+## Runbook (production)
+
+Deployed on **Vercel** with auto-deploy from `main`. Backed by the
+`marketing-flow-api` Render service.
+
+| Symptom | First check | Then |
+|---|---|---|
+| White screen / "Environment validation failed" | DevTools console — which `VITE_*` var is missing? | Add it in Vercel → Project Settings → Environment Variables (both Production and Preview), redeploy |
+| Login works but data calls fail with CORS error | API's `WEB_ORIGIN` includes this exact origin? | Update `WEB_ORIGIN` on the API, redeploy the API |
+| Old bundle stuck after deploy | Hard-reload (cache-control on `/assets/*` is immutable; the `index.html` reference changes per build) | If still stale, redeploy via Vercel dashboard |
+| Today view loads but Marketing dashboard 401s | User's Supabase session expired or backend `WEB_ORIGIN` mismatched | Re-login; check `WEB_ORIGIN` |
+
+**Rollback:** Vercel dashboard → Deployments → pick a previous green
+deploy → "Promote to Production".

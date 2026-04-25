@@ -20,6 +20,7 @@ const ShopActivitiesPage = lazy(() => import('./pages/ShopActivities'));
 const BudgetPage = lazy(() => import('./pages/Budget'));
 const TemplatesPage = lazy(() => import('./pages/Templates'));
 const SettingsPage = lazy(() => import('./pages/Settings'));
+const MarketingPage = lazy(() => import('./pages/Marketing'));
 
 const queryClient = createQueryClient();
 
@@ -64,6 +65,7 @@ export function App(): JSX.Element {
               <Route path={ROUTES.BUDGET} element={withShell(<BudgetPage />)} />
               <Route path={ROUTES.TEMPLATES} element={withShell(<TemplatesPage />)} />
               <Route path={ROUTES.SETTINGS} element={withShell(<SettingsPage />)} />
+              <Route path={ROUTES.MARKETING} element={withShell(<MarketingPage />)} />
               <Route path={ROUTES.NOT_FOUND} element={<NotFound />} />
             </Routes>
           </AuthProvider>

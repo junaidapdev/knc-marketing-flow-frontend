@@ -43,3 +43,6 @@ scratch.md
 # Vite
 .vite/
 stats.html
+
+# TypeScript build cache
+*.tsbuildinfo

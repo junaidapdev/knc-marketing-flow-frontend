@@ -8,6 +8,7 @@ export const ROUTES = Object.freeze({
   BUDGET: '/budget',
   TEMPLATES: '/templates',
   SETTINGS: '/settings',
+  MARKETING: '/marketing',
   NOT_FOUND: '*',
 });
 

@@ -2,6 +2,111 @@
 
 Newest entries at the top.
 
+## 2026-04-25 — Chunk 14 lite — Production hardening (Web)
+
+Chunk 14 descoped to the high-leverage pieces for a 2–5 user internal
+app. Skipped Sentry (we'll hear about bugs in Slack first), skipped a
+permanent bundle-analyzer wiring (Vite already code-splits the lazy
+routes; one-off `vite build` inspection is enough), skipped GitHub
+Actions deploy logic (Vercel auto-deploys from the GitHub integration).
+
+Landed:
+
+- **`vercel.json`** at the repo root: framework Vite, SPA rewrite
+  (`/(.*)` → `/index.html`), security headers on every response
+  (HSTS one year + includeSubDomains, `X-Content-Type-Options: nosniff`,
+  `X-Frame-Options: DENY`,
+  `Referrer-Policy: strict-origin-when-cross-origin`,
+  a locked-down `Permissions-Policy: camera=(), microphone=(),
+  geolocation=()`), and `Cache-Control: public, max-age=31536000,
+  immutable` on `/assets/*` (safe because Vite fingerprints those
+  filenames per build).
+- **`.github/workflows/ci.yml`** runs typecheck + lint + test + build
+  on PR and on push to main. The `build` step uses placeholder
+  `VITE_*` env values so the bundle doesn't fail env validation in CI.
+  Vercel handles the actual production deploy.
+- **README** gained the missing `VITE_SUPABASE_URL` /
+  `VITE_SUPABASE_ANON_KEY` rows in the env table, plus a Deployment
+  (Vercel) section walking through one-time setup, env var placement
+  (Production *and* Preview — getting Preview wrong gives white
+  screens), and the `WEB_ORIGIN`-on-the-API tie-in.
+- **CLAUDE.md** gained a Runbook with symptom → first check → fix
+  rows for the failure modes we'll actually see (missing env →
+  white screen, CORS, stale bundle, expired session).
+
+Re-audit confirmed standards still hold:
+`grep -rn 'import\.meta\.env'` and `grep -rn 'console\.'` both empty
+outside `src/config/env.ts`. Only tracked markdown is README.md /
+CLAUDE.md / PROJECT_LOG.md.
+
+All gates green: 41/41 tests across 14 files; production build runs
+clean.
+
+## 2026-04-25 — Chunk 13 complete — Module 4.7 COMPLETE
+
+Social media performance dashboard UI lands at `/marketing`. The page
+turns the synced TikTok / Instagram / Snapchat data into something the
+team can actually read at a glance.
+
+### Pieces
+
+- **`KpiCard`** — one card per platform: brand-color dot + Bebas Neue
+  platform name, big Space Mono follower count, and 7d/30d delta cells
+  (green ↑ / red ↓ / muted —). Empty state when followers is `null`.
+- **`KpiStrip`** — fixed 3-column grid driven by `useSocialKpis`; falls
+  back to a stable `[tiktok, instagram, snapchat]` order even when the
+  API returns rows in a different order or omits one.
+- **`FollowerTrendChart`** — Recharts `LineChart` with three colored
+  lines (TikTok #FF2D55, IG #BC1888, Snap #FFFC00 — brand colors are
+  the documented exception to the "yellow = accent only" rule). 30 / 60
+  / 90 day segmented control drives the snapshots query days param.
+  Snapshots are bucketed by date before plotting so multiple captures on
+  the same day collapse into one point per platform.
+- **`TopPostsTable`** — sticky header, alternating row tints, 60×60
+  thumbnail (placeholder when missing), caption truncated at 80 chars,
+  link to the original post when URL is present. Sortable numeric
+  columns (plays / likes / comments / shares / saves) drive the API
+  `sortBy` param. Engagement-rate column = (likes+comments+shares+saves)
+  ÷ plays. When the platform filter is set to Instagram, shares and
+  saves columns hide — IG's scraper output doesn't include them, so the
+  columns would just be em-dashes.
+- **`RefreshButton`** — `useTriggerSocialRefresh` mutation. Disables and
+  shows "Refreshing…" while pending; success invalidates kpis,
+  snapshots, posts, and sync-status query keys.
+- **`SyncStatusBanner`** — visible only when at least one platform's
+  most recent sync log is `failed`. Lists which platforms failed.
+- **`Marketing.tsx`** — composes the above with state for trend window,
+  platform filter, and sort key. "Last synced" timestamp pulled from
+  sync-status (falls back to "Never synced").
+- `/marketing` route wired into `App.tsx` behind `ProtectedRoute`. Nav
+  item + breadcrumb already in place from earlier copy/nav chunk.
+
+### Hooks + types
+
+- `useSocialKpis` (30s stale), `useSocialSnapshots({platform?, days})`,
+  `useSocialPosts({platform?, sortBy?, limit?})` (30s stale),
+  `useSocialSyncStatus` (15s stale, 60s refetch interval),
+  `useTriggerSocialRefresh` (POST `/social/refresh`).
+- `src/types/domain/social.ts` — `Platform`, `SyncStatus`, `PlatformKpi`,
+  `SocialSnapshot`, `SocialPost`, `SyncStatusSummary`.
+- `src/constants/marketing.ts` — `PLATFORM_LABELS`,
+  `PLATFORM_CHART_COLORS`, `TREND_WINDOWS`, `PLATFORM_OPTIONS`.
+
+### Tests
+
+- `tests/Marketing.test.tsx` (3 tests):
+  - renders title + KPI labels + trend title + posts title, formats
+    `12,345` followers, and shows `↑ 100` / `↓ 25` for positive/negative
+    deltas.
+  - shows the failed-sync banner when `lastByPlatform` includes a
+    `failed` entry.
+  - clicking "Refresh now" calls POST `/social/refresh`.
+- Recharts' `ResponsiveContainer` is stubbed to a fixed-size div in the
+  test (same pattern used for the Budget chart).
+
+All gates green: `npm run typecheck`, `npm run lint`,
+`npm test` → 41/41 across 14 files.
+
 ## 2026-04-24 — Chunk 10 complete — V1 (non-social) COMPLETE
 
 Notification center + a polish pass. V1 feels finished.

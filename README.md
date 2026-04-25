@@ -29,6 +29,8 @@ reads `import.meta.env`.
 | `VITE_API_BASE_URL`  | no       | `http://localhost:3000`   | marketing-flow-api base URL               |
 | `VITE_APP_VERSION`   | no       | `0.0.0`                   | Shown on the home page                    |
 | `VITE_APP_ENV`       | no       | `development`             | `development` \| `test` \| `production`   |
+| `VITE_SUPABASE_URL`  | yes (prod) | placeholder              | Supabase project URL (used by the auth client) |
+| `VITE_SUPABASE_ANON_KEY` | yes (prod) | placeholder          | Supabase anon key (safe to ship to the browser) |
 
 ## Scripts
 
@@ -74,3 +76,37 @@ values — reference the tokens.
 **Yellow is an accent only.** Use `--color-accent` for buttons, active
 states, highlights, and underlines. Never use it as a page or card
 background fill.
+
+## Deployment (Vercel)
+
+Deployed to **Vercel** with auto-deploy from `main` and preview
+deployments per PR.
+
+**One-time setup:**
+
+1. Import the GitHub repo in the Vercel dashboard. Framework: **Vite**.
+   Build / output settings come from `vercel.json` automatically.
+2. Add env vars in Project Settings → Environment Variables:
+   `VITE_API_BASE_URL` (the deployed API URL),
+   `VITE_APP_VERSION` (e.g. `1.0.0`),
+   `VITE_APP_ENV=production`,
+   `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+3. Set the same vars on the **Preview** environment too — without them
+   the Supabase client throws on boot and the preview is a white screen.
+4. After the API is deployed, set `WEB_ORIGIN` on the API to this app's
+   production URL so CORS lets the browser through.
+
+**`vercel.json`** ships HSTS, `X-Content-Type-Options: nosniff`,
+`X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`,
+a locked-down `Permissions-Policy`, an SPA rewrite (`/(.*)` → `/index.html`),
+and a 1-year immutable cache on `/assets/*`. HTTPS-only is on by default
+on Vercel — no extra config needed.
+
+**Rollback:** in the Vercel dashboard → Deployments → pick a previous
+successful deploy → "Promote to Production".
+
+## CI
+
+`.github/workflows/ci.yml` runs `typecheck`, `lint`, `test`, and `build`
+on every PR and on pushes to `main`. Vercel handles the deploy step
+itself — the CI workflow does not need deploy secrets.

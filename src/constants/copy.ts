@@ -221,6 +221,33 @@ export const SETTINGS_SECTION_AI = 'AI assist';
 export const SETTINGS_GENERATE_SCRIPT = 'Generate Script';
 export const SETTINGS_GENERATE_SCRIPT_TOOLTIP = 'Coming soon';
 
+export const MARKETING_TITLE = 'MARKETING';
+export const MARKETING_REFRESH = 'Refresh now';
+export const MARKETING_REFRESHING = 'Refreshing…';
+export const MARKETING_LAST_SYNCED = 'Last synced';
+export const MARKETING_LAST_SYNCED_NEVER = 'Never synced';
+export const MARKETING_KPI_FOLLOWERS = 'Followers';
+export const MARKETING_KPI_DELTA_7D = '7d';
+export const MARKETING_KPI_DELTA_30D = '30d';
+export const MARKETING_KPI_NO_DATA = 'No data yet — run a sync.';
+export const MARKETING_TREND_TITLE = 'Follower trend';
+export const MARKETING_TREND_EMPTY = 'No snapshots in this window yet.';
+export const MARKETING_POSTS_TITLE = 'Top posts';
+export const MARKETING_POSTS_EMPTY = 'No posts scraped yet.';
+export const MARKETING_POSTS_FILTER_ALL = 'All platforms';
+export const MARKETING_SYNC_FAILED = 'Last sync had failures.';
+export const MARKETING_SYNC_FAILED_BODY =
+  "One or more platforms didn't complete in the most recent run. Check the sync log for details.";
+export const MARKETING_COL_PLATFORM = 'Platform';
+export const MARKETING_COL_POST = 'Post';
+export const MARKETING_COL_POSTED = 'Posted';
+export const MARKETING_COL_PLAYS = 'Plays';
+export const MARKETING_COL_LIKES = 'Likes';
+export const MARKETING_COL_COMMENTS = 'Comments';
+export const MARKETING_COL_SHARES = 'Shares';
+export const MARKETING_COL_SAVES = 'Saves';
+export const MARKETING_COL_ENGAGEMENT = 'Engagement';
+
 export const NOTIFICATIONS_BELL_LABEL = 'Notifications';
 export const NOTIFICATIONS_EMPTY = "You're all caught up.";
 export const NOTIFICATIONS_SECTION_OVERDUE = 'Overdue';

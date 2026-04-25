@@ -13,6 +13,7 @@ export const PRIMARY_NAV: readonly NavItem[] = Object.freeze([
   { label: 'Shop Activities', path: ROUTES.SHOP_ACTIVITIES },
   { label: 'Budget', path: ROUTES.BUDGET },
   { label: 'Templates', path: ROUTES.TEMPLATES },
+  { label: 'Marketing', path: ROUTES.MARKETING },
   { label: 'Settings', path: ROUTES.SETTINGS },
 ]);
 
@@ -24,5 +25,6 @@ export const BREADCRUMB_LABELS: Readonly<Record<string, string>> = Object.freeze
   [ROUTES.SHOP_ACTIVITIES]: 'Shop Activities',
   [ROUTES.BUDGET]: 'Budget',
   [ROUTES.TEMPLATES]: 'Templates',
+  [ROUTES.MARKETING]: 'Marketing',
   [ROUTES.SETTINGS]: 'Settings',
 });
